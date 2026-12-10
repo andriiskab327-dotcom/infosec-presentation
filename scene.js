@@ -699,12 +699,15 @@
   }
 
   function halfH() { return Math.tan((camera.fov * Math.PI) / 360) * camera.position.z; }
-  const isNarrow = () => innerWidth / innerHeight < 1.25 || innerWidth < 900;
+  const isNarrow = () => innerWidth / innerHeight < 1.25;
 
   function layout(i) {
     const c = CFG[i], hh = halfH(), hw = hh * camera.aspect;
     if (isNarrow()) {
-      target.x = 0; target.y = c.center ? hh * 0.3 : -hh * 0.25; target.s = c.s * Math.min(0.85, hw / 2.6);
+      // Телефон: фігура у верхній частині екрана, текст — під нею
+      target.x = 0;
+      if (c.center) { target.y = hh * 0.3; target.s = Math.min(1, (hw * 0.92) / 4.3); }
+      else { target.y = hh * 0.47; target.s = Math.min(c.s, (hw * 0.8) / 2.3, (hh * 0.31) / 2.3); }
     } else {
       target.x = hw * (c.px || 0);
       target.y = hh * (c.py || 0) * 0.5;
@@ -758,7 +761,7 @@
       curShape = c.shape;
     }
     if (opts.burst) { state.s = target.s * 0.6; state.x = target.x; state.y = target.y; }
-    alphaTarget = (isNarrow() ? 0.55 : 1) * (c.boost || 1);
+    alphaTarget = (isNarrow() ? 0.95 : 1) * (c.boost || 1);
     setAnchors(shape(c.shape).anchors || [], labels || [], same ? 450 : opts.burst ? 2200 : 1350);
   };
 

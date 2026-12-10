@@ -122,6 +122,7 @@
   function updateUI(n, dir) {
     roll($('#cnum'), String(n + 1).padStart(2, '0'), dir);
     roll($('#sect'), slides[n].dataset.label || '', dir);
+    $('#msect').textContent = slides[n].dataset.label || '';
     tickEls.forEach((t, i) => { t.classList.toggle('on', i === n); t.classList.toggle('done', i < n); });
     $('#prog').style.width = ((n + 1) / TOTAL) * 100 + '%';
     $('#prev').disabled = n === 0;
@@ -140,6 +141,7 @@
     const from = cur;
     if (cur >= 0) leave(slides[cur], dir);
     cur = n;
+    slides[n].scrollTop = 0;
     enter(slides[n], dir, from < 0 ? 500 : 340);
     const labels = (slides[n].dataset.anchors || '').split('|').filter(Boolean);
     if (window.Scene && Scene.ok) Scene.go(n, labels, { from, burst: from < 0 });
@@ -187,7 +189,7 @@
   addEventListener('touchend', (e) => {
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     if (performance.now() - tt > 800) return;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? next() : prev();
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) dx < 0 ? next() : prev();
   }, { passive: true });
 
   $('#next').addEventListener('click', next);
