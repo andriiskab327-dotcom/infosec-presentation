@@ -512,13 +512,13 @@
      КОНФІГУРАЦІЯ СЛАЙДІВ
      ========================================================= */
   const PAL = {
-    title: [[106, 125, 255], [67, 224, 255]],
-    t1: [[38, 224, 176], [110, 236, 255]],
-    t2: [[255, 58, 92], [255, 150, 72]],
-    t3: [[140, 104, 255], [76, 176, 255]],
-    t4: [[255, 172, 46], [255, 98, 64]],
-    safe: [[52, 232, 170], [70, 170, 255]],
-    fin: [[150, 120, 255], [70, 226, 255]],
+    title: [[255, 96, 64], [236, 226, 208]],   // кіновар + кістяний
+    t1: [[178, 204, 92], [228, 232, 204]],     // оливковий
+    t2: [[255, 84, 56], [250, 196, 172]],      // червоний
+    t3: [[120, 168, 196], [214, 226, 232]],    // сталевий синій
+    t4: [[232, 176, 72], [244, 226, 188]],     // гірчичний
+    safe: [[178, 204, 92], [228, 232, 204]],
+    fin: [[236, 226, 208], [255, 96, 64]],
   };
   // px — зсув по X у частках півширини; s — масштаб; spin — швидкість обертання
   const CFG = [
@@ -554,7 +554,7 @@
   let current = -1, curShape = null;
   const target = { x: 0, y: 0, s: 1, rx: 0, ry: 0, spin: 0, sway: 0.25 };
   const state = { x: 0, y: 0, s: 0.001, rx: 0, rotY: 0, spinV: 0, alpha: 0 };
-  const colA = [106, 125, 255], colB = [67, 224, 255];
+  const colA = [255, 96, 64], colB = [236, 226, 208];
   let tColA = colA.slice(), tColB = colB.slice();
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let anchors = [], anchorEls = [], anchorShowAt = 0;
@@ -670,7 +670,7 @@
     sg.setAttribute('aRand', new THREE.BufferAttribute(sr, 1));
     starMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uPixel: { value: renderer.getPixelRatio() }, uCol: { value: new THREE.Vector3(0.6, 0.7, 1) } },
+      uniforms: { uTime: { value: 0 }, uPixel: { value: renderer.getPixelRatio() }, uCol: { value: new THREE.Vector3(0.92, 0.88, 0.8) } },
       vertexShader: `attribute float aRand; uniform float uTime, uPixel; varying float vA;
         void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); gl_Position = projectionMatrix*mv;
         vA = (0.25 + 0.75*aRand) * (0.55 + 0.45*sin(uTime*(0.6+aRand*1.6) + aRand*60.0));
