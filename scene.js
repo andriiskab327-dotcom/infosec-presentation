@@ -1,7 +1,3 @@
-/* =========================================================
-   3D-сцена: одна хмара світлових частинок, що перетікає
-   між формами під кожен слайд.  Three.js r128 (локально).
-   ========================================================= */
 (function () {
   'use strict';
 
@@ -9,19 +5,18 @@
   const Scene = (window.Scene = { ok: false });
 
   const small = Math.min(innerWidth, innerHeight) < 700;
-  // Кількість частинок під потужність пристрою
+
   const cores = navigator.hardwareConcurrency || 4;
   const N = small ? 6000 : cores <= 4 ? 8000 : 12000;
-  // Випадкова перестановка: будь-яка «перша частина» масиву — рівномірна вибірка форми
+
   const PERM = new Uint32Array(N);
   for (let i = 0; i < N; i++) PERM[i] = i;
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = PERM[i]; PERM[i] = PERM[j]; PERM[j] = t; }
 
-  /* ---------- Випадкові помічники ---------- */
   const R = Math.random;
   const rr = (a, b) => a + (b - a) * R();
   const ri = (n) => Math.floor(R() * n);
-  const g = () => (R() + R() + R() + R() - 2) / 2; // дзвін ~[-1,1]
+  const g = () => (R() + R() + R() + R() - 2) / 2;
   const onSphere = (r) => { const u = R() * 2 - 1, t = R() * TAU, s = Math.sqrt(1 - u * u); return [r * s * Math.cos(t), r * u, r * s * Math.sin(t)]; };
   const inSphere = (r) => onSphere(r * Math.cbrt(R()));
   const jit = (p, j) => [p[0] + g() * j, p[1] + g() * j, p[2] + g() * j];
@@ -46,12 +41,8 @@
     return out;
   }
 
-  /* =========================================================
-     ФОРМИ
-     ========================================================= */
   const SH = {};
 
-  /* --- Щит із замковою щілиною --- */
   function shieldSamplers(s, oy) {
     s = s || 1; oy = oy || 0;
     const W = 1.6, yT = 1.62, yB = -2.15;
@@ -88,7 +79,6 @@
     return { pos: build([[0.42, s.fill], [0.24, s.rim], [0.12, s.rim2], [0.1, s.keyRim], [0.12, dust(2.4, 3.8)]]) };
   };
 
-  /* --- Робоче місце: монітор + клавіатура --- */
   SH.monitor = () => {
     const sw = 1.75, sh = 1.08, cy = 0.55;
     const rp = (w, h) => { const d = R() * (4 * w + 4 * h); if (d < 2 * w) return [-w + d, h]; if (d < 4 * w) return [-w + d - 2 * w, -h]; if (d < 4 * w + 2 * h) return [-w, -h + d - 4 * w]; return [w, -h + d - 4 * w - 2 * h]; };
@@ -116,7 +106,6 @@
     return { pos: build([[0.2, bez], [0.1, bez2], [0.2, code], [0.1, scan], [0.06, neck], [0.08, base], [0.16, kb], [0.1, dust(2.5, 3.8)]]) };
   };
 
-  /* --- Блискавка --- */
   SH.bolt = () => {
     const P = [[0.25, 2.15], [-1.15, -0.05], [-0.12, -0.05], [-0.55, -2.15], [1.15, 0.35], [0.12, 0.35], [0.85, 2.15]];
     const inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -129,7 +118,6 @@
     return { pos: build([[0.38, fill], [0.22, edge(0.2)], [0.14, edge(-0.2)], [0.14, sparks], [0.12, dust(2.5, 3.8)]]) };
   };
 
-  /* --- Тріада КЦД --- */
   SH.triad = () => {
     const r = 1.85;
     const V = [0, 1, 2].map((k) => { const a = Math.PI / 2 + (k * TAU) / 3; return [Math.cos(a) * r, Math.sin(a) * r - 0.15, 0]; });
@@ -145,7 +133,6 @@
     };
   };
 
-  /* --- Замок --- */
   SH.lock = () => {
     const bx = 1.3, byT = 0.15, byB = -1.85, bz = 0.42, oy = 0.12;
     const inKey = (x, y) => x * x + (y + 0.72) * (y + 0.72) < 0.24 * 0.24 || (y < -0.72 && y > -1.32 && Math.abs(x) < 0.09);
@@ -185,7 +172,6 @@
     return { pos: build([[0.36, face], [0.16, edges], [0.24, shackle], [0.08, keyh], [0.03, glow], [0.13, dust(2.5, 3.9)]]) };
   };
 
-  /* --- Глобус із мережею атак --- */
   SH.globe = () => {
     const r = 1.85;
     const land = (p) => { const x = p[0] / r, y = p[1] / r, z = p[2] / r; return Math.sin(x * 3.1 + 1.7) * Math.sin(y * 2.6 + 0.4) * Math.cos(z * 3.4 - 0.6) + 0.55 * Math.sin(x * 6.3 + y * 4.1) * Math.cos(z * 5.7 + 2.1) + 0.3 * Math.sin((x + z) * 9.1 + y * 3.3); };
@@ -218,7 +204,6 @@
     };
   };
 
-  /* --- «Атом»: три джерела загроз на орбітах --- */
   SH.atom = () => {
     const orb = [{ tilt: 0, ph: 0.6 }, { tilt: Math.PI / 3, ph: 2.7 }, { tilt: (2 * Math.PI) / 3, ph: 4.0 }];
     const pt = (o, a) => { const x = Math.cos(a) * 2.05, y = Math.sin(a) * 0.72, c = Math.cos(o.tilt), s = Math.sin(o.tilt); return [x * c - y * s, x * s + y * c, Math.sin(a) * 0.9]; };
@@ -232,7 +217,6 @@
     };
   };
 
-  /* --- Шлях реалізації загрози: 4 вузли --- */
   SH.path = () => {
     const P = (s) => [-2.3 + 4.6 * s, 0.75 * Math.sin(s * TAU * 0.85 + 0.4), 0.9 * Math.cos(s * TAU * 0.6)];
     const S = [0.04, 0.35, 0.65, 0.96];
@@ -247,7 +231,6 @@
     };
   };
 
-  /* --- Вир: канали проникнення --- */
   SH.vortex = () => {
     const yT = 2.0, yB = -2.2;
     const rad = (u) => 0.1 + 1.95 * Math.pow(1 - u, 1.7);
@@ -258,7 +241,6 @@
     return { pos: build([[0.5, arms], [0.18, rings], [0.08, core], [0.12, fall], [0.12, dust(2.6, 4)]]) };
   };
 
-  /* --- Сфери захисту навколо ядра --- */
   SH.shells = () => {
     const core = () => jit(onSphere(0.42), 0.03);
     const s2 = () => {
@@ -276,7 +258,6 @@
     return { pos: build([[0.12, core], [0.26, s2], [0.3, s3], [0.18, s4], [0.14, dust(2.6, 4)]]), anchors: [[0, 0.68, 0], [0, 2.3, 0]] };
   };
 
-  /* --- Решітка класифікації --- */
   SH.lattice = () => {
     const n = 5, sp = 0.8, co = (k) => (k - (n - 1) / 2) * sp;
     const nodes = () => jit([co(ri(n)), co(ri(n)), co(ri(n))], 0.045);
@@ -285,7 +266,6 @@
     return { pos: build([[0.24, nodes], [0.56, edges], [0.04, center], [0.16, dust(2.7, 4)]]) };
   };
 
-  /* --- Вірус --- */
   SH.virus = () => {
     const K = 42, dirs = [];
     for (let k = 0; k < K; k++) { const y = 1 - (2 * (k + 0.5)) / K, r = Math.sqrt(1 - y * y), th = k * 2.39996; dirs.push([Math.cos(th) * r, y, Math.sin(th) * r]); }
@@ -296,7 +276,6 @@
     return { pos: build([[0.36, body], [0.18, stalk], [0.22, tip], [0.08, inner], [0.16, dust(2.6, 4)]]), anchors: [[0, 2.35, 0]] };
   };
 
-  /* --- 5 рівнів захисту --- */
   SH.layers = () => {
     const L = 5, ys = (k) => 1.6 - k * 0.8, R0 = 1.75;
     const rim = () => { const a = R() * TAU; return jit([Math.cos(a) * R0, ys(ri(L)), Math.sin(a) * R0], 0.01); };
@@ -309,7 +288,6 @@
     };
   };
 
-  /* --- Радар-антена з хвилями --- */
   SH.radar = () => {
     const Rd = 1.5, f = 1.1, dz = (r) => (r * r) / (4 * f);
     const w = norm([-0.82, 0.38, 0.42]), u = norm(cross([0, 1, 0], w)), v = cross(w, u);
@@ -341,7 +319,6 @@
     return { pos: build([[0.34, dish], [0.1, rim], [0.06, feed], [0.04, head], [0.09, mount], [0.25, waves], [0.12, dust(2.6, 4)]]) };
   };
 
-  /* --- Звукова хвиля (акустичний канал) --- */
   SH.wave = () => {
     const rows = 34, X = 2.5, Z = 1.6;
     const h = (x, z) => { const r = Math.hypot(x, z); return 0.55 * Math.sin(r * 3.6) * Math.exp(-r * 0.55) + 0.12 * Math.sin(x * 2.1); };
@@ -354,7 +331,6 @@
     return { pos: build([[0.66, lines], [0.05, src], [0.02, beam], [0.12, eq], [0.15, dust(2.7, 4)]]) };
   };
 
-  /* --- Подвійна спіраль коду --- */
   SH.helix = () => {
     const H = 2.2, r = 0.95, k = 1.55;
     const strand = () => { const y = rr(-H, H), th = y * k + ri(2) * Math.PI; return jit([Math.cos(th) * r, y, Math.sin(th) * r], 0.04); };
@@ -369,7 +345,6 @@
     return { pos: build([[0.34, strand], [0.22, rungs], [0.3, rain], [0.14, dust(2.8, 4)]]) };
   };
 
-  /* --- Купол-захист із щитом усередині --- */
   SH.dome = () => {
     const ico = new THREE.IcosahedronGeometry(2.05, 2);
     const pa = ico.attributes.position.array, T = pa.length / 9;
@@ -380,8 +355,6 @@
     return { pos: build([[0.4, edge], [0.08, verts], [0.18, s.fill], [0.1, s.rim], [0.06, s.keyRim], [0.18, dust(2.7, 4.2)]]), anchors: [[0, 2.42, 0]] };
   };
 
-
-  /* --- Сервер, у який проникають канали (НСД) --- */
   const bez3 = (a, c1, c2, b, t) => { const u = 1 - t; return [0, 1, 2].map((k) => u * u * u * a[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * b[k]); };
   function boxSurf(hx, hy, hz, c) {
     const A1 = hx * hy, A2 = hy * hz, A3 = hx * hz, tot = A1 + A2 + A3;
@@ -422,7 +395,6 @@
     };
   };
 
-  /* --- Дерево класифікації загроз --- */
   SH.tree = () => {
     const Rt = [-1.9, 0, 0];
     const B = [0, 1, 2, 3, 4].map((k) => [-0.25, 1.6 - k * 0.8, 0]);
@@ -441,7 +413,6 @@
     };
   };
 
-  /* --- Мікрофон і звукові хвилі (акустичний канал) --- */
   SH.mic = () => {
     const Cc = [0.5, 0.85, 0], r = 0.72;
     const grille = () => {
@@ -460,7 +431,6 @@
     };
   };
 
-  /* --- Ноутбук зі шпигунським «оком» на екрані --- */
   SH.laptop = () => {
     const W = 1.55, tilt = 0.2, ys = -1.0, zh = -0.25;
     const scr = (x, v, dz) => [x, ys + v * Math.cos(tilt), zh - v * Math.sin(tilt) + (dz || 0)];
@@ -480,7 +450,6 @@
     };
   };
 
-  /* --- Напис «ДЯКУЮ» --- */
   SH.text = () => {
     const W = 1800, H = 460, c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -508,19 +477,16 @@
     return { pos: build([[0.6, glyph], [0.2, edge], [0.08, halo], [0.12, dust(4, 7)]]) };
   };
 
-  /* =========================================================
-     КОНФІГУРАЦІЯ СЛАЙДІВ
-     ========================================================= */
   const PAL = {
-    title: [[255, 96, 64], [236, 226, 208]],   // кіновар + кістяний
-    t1: [[178, 204, 92], [228, 232, 204]],     // оливковий
-    t2: [[255, 84, 56], [250, 196, 172]],      // червоний
-    t3: [[120, 168, 196], [214, 226, 232]],    // сталевий синій
-    t4: [[232, 176, 72], [244, 226, 188]],     // гірчичний
+    title: [[255, 96, 64], [236, 226, 208]],
+    t1: [[178, 204, 92], [228, 232, 204]],
+    t2: [[255, 84, 56], [250, 196, 172]],
+    t3: [[120, 168, 196], [214, 226, 232]],
+    t4: [[232, 176, 72], [244, 226, 188]],
     safe: [[178, 204, 92], [228, 232, 204]],
     fin: [[236, 226, 208], [255, 96, 64]],
   };
-  // px — зсув по X у частках півширини; s — масштаб; spin — швидкість обертання
+
   const CFG = [
     { shape: 'shield', pal: 'title', px: 0.5, s: 1.0, rx: 0.05, ry: -0.35 },
     { shape: 'monitor', pal: 't1', px: 0.5, s: 1.05, rx: 0.14, ry: -0.42 },
@@ -544,9 +510,6 @@
   ];
   Scene.count = CFG.length;
 
-  /* =========================================================
-     РЕНДЕР
-     ========================================================= */
   let renderer, scene, camera, points, geo, mat, stars, starMat;
   const cache = {};
   let fromA, toA, rnd;
@@ -563,7 +526,6 @@
   const root = document.documentElement;
   let lastCss = '', lastCssT = 0;
 
-  /* ---------- Автоякість: якщо кадрів мало — менше частинок і пікселів ---------- */
   let drawN = 0, fpsT = 0, fpsF = 0, slowStreak = 0;
   function adapt(now) {
     if (/noadapt/.test(location.search)) return;
@@ -662,7 +624,6 @@
     points.frustumCulled = false;
     scene.add(points);
 
-    // Далекі зорі
     const SN = 900, sp = new Float32Array(SN * 3), sr = new Float32Array(SN);
     for (let i = 0; i < SN; i++) { const p = onSphere(rr(22, 60)); sp[i * 3] = p[0]; sp[i * 3 + 1] = p[1]; sp[i * 3 + 2] = p[2] - 10; sr[i] = R(); }
     const sg = new THREE.BufferGeometry();
@@ -690,7 +651,6 @@
     Scene.ok = true;
     requestAnimationFrame(frame);
 
-    // Підготувати форми заздалегідь (поки йде інтро), крім напису
     const order = ['shield', 'monitor', 'bolt', 'triad', 'lock', 'globe', 'atom', 'path', 'vortex', 'shells', 'tree', 'virus', 'layers', 'radar', 'mic', 'laptop', 'dome', 'intrude', 'text'];
     let oi = 0;
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
@@ -704,7 +664,7 @@
   function layout(i) {
     const c = CFG[i], hh = halfH(), hw = hh * camera.aspect;
     if (isNarrow()) {
-      // Телефон: фігура у верхній частині екрана, текст — під нею
+
       target.x = 0;
       if (c.center) { target.y = hh * 0.3; target.s = Math.min(1, (hw * 0.92) / 4.3); }
       else { target.y = hh * 0.47; target.s = Math.min(c.s, (hw * 0.8) / 2.3, (hh * 0.31) / 2.3); }
@@ -739,7 +699,6 @@
     }
   }
 
-  /* Перехід до слайда i */
   Scene.go = function (i, labels, opts) {
     if (!Scene.ok) return;
     opts = opts || {};
@@ -765,7 +724,6 @@
     setAnchors(shape(c.shape).anchors || [], labels || [], same ? 450 : opts.burst ? 2200 : 1350);
   };
 
-  /* ---------- Підписи в 3D ---------- */
   function setAnchors(list, labels, delay) {
     anchorEls.forEach((el) => {
       el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => el.remove();
@@ -792,7 +750,6 @@
     }
   }
 
-  /* ---------- Кадр ---------- */
   let last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
@@ -833,7 +790,6 @@
     stars.rotation.y = t * 0.006 + mouse.x * 0.03;
     stars.rotation.x = mouse.y * 0.02;
 
-    // кольори
     const kc = 1 - Math.exp(-dt * 3.2);
     for (let c = 0; c < 3; c++) { colA[c] += (tColA[c] - colA[c]) * kc; colB[c] += (tColB[c] - colB[c]) * kc; }
     U.uColA.value.set(colA[0] / 255, colA[1] / 255, colA[2] / 255);
@@ -852,7 +808,6 @@
     if (state.alpha > 0.003) renderer.render(scene, camera);
   }
 
-  /* Колір без WebGL — щоб інтерфейс теж змінював акцент */
   Scene.palette = (i) => PAL[CFG[i].pal];
   Scene.init = init;
   Scene._dbg = () => ({ state: Object.assign({}, state), target: Object.assign({}, target), pos: points && points.position.toArray(), rot: points && points.rotation.toArray() });

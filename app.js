@@ -1,6 +1,3 @@
-/* =========================================================
-   Інтерфейс: інтро «Made by Skab», навігація, анімації тексту
-   ========================================================= */
 (function () {
   'use strict';
 
@@ -17,7 +14,6 @@
   let cur = -1, lockUntil = 0, started = false;
   const leaveTimers = new Map();
 
-  /* ---------- Розбиття заголовків на слова ---------- */
   function split(el) {
     const walk = (node) => {
       Array.from(node.childNodes).forEach((n) => {
@@ -39,11 +35,9 @@
   }
   $$('[data-split]').forEach(split);
 
-  // Лінії іконок — для анімації «малювання»
   $$('.ico svg *').forEach((n) => n.setAttribute('pathLength', '1'));
   $$('.slide').forEach((s) => $$('.ico', s).forEach((ic, k) => ic.style.setProperty('--dd', 0.55 + k * 0.09 + 's')));
 
-  /* ---------- Тіки внизу ---------- */
   const ticks = $('#ticks');
   slides.forEach((s, i) => {
     const b = document.createElement('button');
@@ -55,7 +49,6 @@
   const tickEls = $$('.tick', ticks);
   $('#ctot').textContent = String(TOTAL).padStart(2, '0');
 
-  /* ---------- Анімація входу / виходу ---------- */
   function items(slide) { return $$('[data-r], .wi', slide); }
 
   function enter(slide, dir, base) {
@@ -106,7 +99,6 @@
     }, 820));
   }
 
-  /* ---------- Верхні індикатори ---------- */
   function roll(container, text, dir) {
     const old = container.lastElementChild;
     if (old && old.textContent === text) return;
@@ -130,7 +122,6 @@
     history.replaceState(null, '', '#' + (n + 1));
   }
 
-  /* ---------- Перехід ---------- */
   function go(n, force) {
     n = Math.max(0, Math.min(TOTAL - 1, n));
     if (n === cur || !started) return;
@@ -158,7 +149,6 @@
     document.documentElement.style.setProperty('--acc2', p[1].join(' '));
   }
 
-  /* ---------- Керування ---------- */
   addEventListener('keydown', (e) => {
     if (!started) { skipIntro(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -201,7 +191,6 @@
     else document.exitFullscreen && document.exitFullscreen();
   }
 
-  // Світло під курсором на картках
   addEventListener('pointermove', (e) => {
     const c = e.target.closest && e.target.closest('.card');
     if (!c) return;
@@ -210,9 +199,6 @@
     c.style.setProperty('--my', e.clientY - r.top + 'px');
   });
 
-  /* =========================================================
-     ІНТРО «Made by Skab»
-     ========================================================= */
   const intro = $('#intro');
   const typed = $('#typed');
   const caret = $('.caret', intro);
@@ -275,7 +261,6 @@
     return h >= 1 && h <= TOTAL ? h - 1 : 0;
   }
 
-  /* ---------- Старт ---------- */
   const fontsReady = Promise.race([
     Promise.all([
       document.fonts.load('500 40px Unbounded', 'Інформаційна'),
